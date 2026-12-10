@@ -153,6 +153,7 @@ textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);
 .wedit textarea{margin-top:6px}
 .wedit .cbtns{margin-top:6px}
 /* semanas pasadas (solo lectura) */
+.wpjump{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;color:var(--teal);text-decoration:none}
 .wpast{margin-top:22px;border-top:2px solid var(--line);padding-top:14px}
 .wpast h3{margin:0 0 4px;font-size:16px;color:var(--navy)}
 .wpast .tools{margin:8px 0 10px}
@@ -192,7 +193,8 @@ textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);
 <main>
   <section class="view" id="v-week">
     <div class="whead"><div><div class="wtitle" id="wtitle"></div>
-      <div class="lbl" id="wsync">Loading…</div></div>
+      <div class="lbl" id="wsync">Loading…</div>
+      <a href="#wpast" class="wpjump" id="wpjump" style="display:none">Past weeks’ notes ↓</a></div>
       <div class="wprog"><b id="wpct"></b><div class="wbar"><i id="wbar"></i></div></div></div>
     <div class="chips" id="wdays"></div>
     <div id="wstops"></div>
@@ -693,6 +695,7 @@ function renderPast(){
   const ws = Object.keys(sem).sort().reverse();
   const total = Object.keys(W.items).some(k => !k.startsWith(PLAN.week + "|"));
   document.getElementById("wpast").style.display = total ? "" : "none";
+  document.getElementById("wpjump").style.display = total ? "" : "none";
   if (wpFirst && ws.length) { wpOpen.add(ws[0]); wpFirst = false; }
   document.getElementById("wpweeks").innerHTML = ws.length ? ws.map(w => {
     const rs = sem[w], nn = rs.filter(r => r.note).length, vv = rs.filter(r => r.st.done).length;
@@ -712,6 +715,9 @@ function renderPast(){
 if (PLAN) {
   const v = document.getElementById("v-week");
   document.getElementById("wpq").addEventListener("input", renderPast);
+  document.getElementById("wpjump").addEventListener("click", e => {
+    e.preventDefault(); document.getElementById("wpast").scrollIntoView({behavior: "smooth", block: "start"});
+  });
   document.getElementById("wpweeks").addEventListener("toggle", e => {
     const d = e.target.closest("[data-wpw]");
     if (d && !document.getElementById("wpq").value.trim()) d.open ? wpOpen.add(d.dataset.wpw) : wpOpen.delete(d.dataset.wpw);
